@@ -1,0 +1,23 @@
+{
+  "name": "app",
+  "version": "1.0.0",
+  "description": "This repository contains a simple frontend (HTML/CSS/JS) and a mock Express backend with Socket.io to demonstrate emergency dispatch and doctor discovery flows.",
+  "main": "script.js",
+  "scripts": {
+    "build": "echo Copying web assets && copy index.html www\\index.html && copy style.css www\\style.css && copy script.js www\\script.js",
+    "cap:copy": "npx cap copy",
+    "cap:update": "npx cap update android",
+    "cap:open": "npx cap open android",
+    "android:run": "npm run build && npx cap copy && npx cap open android",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/cli": "^8.0.0",
+    "@capacitor/core": "^8.0.0"
+  }
+}

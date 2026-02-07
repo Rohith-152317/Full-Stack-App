@@ -1,0 +1,7 @@
+Server script starting, will bind to port 3000
+Server running at http://localhost:3000
+[0mGET / [32m200[0m 5.833 ms - 13050[0m
+[0mPOST /auth/register [32m200[0m 2.116 ms - 67[0m
+[0mGET /_debug/users [32m200[0m 2.022 ms - 81[0m
+[0mPOST /auth/login [32m200[0m 0.781 ms - 134[0m
+[0mHEAD / [32m200[0m 0.868 ms - 13050[0m

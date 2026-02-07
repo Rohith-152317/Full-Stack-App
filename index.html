@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthCare Plus - Pro Dashboard</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2b8cff">
+    <link rel="apple-touch-icon" href="assets/icons/icon-192.svg">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+    <div style="position:fixed;right:14px;top:10px;z-index:999">
+        <select id="langSelect" onchange="setLanguage(this.value)" aria-label="Language selector">
+            <option value="en">English</option>
+            <option value="te">తెలుగు</option>
+            <option value="hi">हिन्दी</option>
+        </select>
+    </div>
+
+    <div class="auth-wrapper" id="authWrapper">
+        <div class="container" id="container">
+            <div class="form-container sign-up-container">
+                <form id="regForm">
+                    <h1 data-i18n="sign_up">Sign Up</h1>
+                    <input type="text" id="rName" placeholder="Name" />
+                    <input type="tel" id="rMobile" placeholder="Mobile Number" />
+                    <input type="tel" id="rAltMobile" placeholder="Alt Mobile Number" />
+                    <input type="email" id="rEmail" placeholder="Email" />
+                    <input type="text" id="rDigi" placeholder="Digi-Locker Profile" />
+                    <input type="password" id="rPass" placeholder="Login Password" />
+                    <button type="button" class="main-btn" onclick="registerUser()" data-i18n="sign_up">Sign Up</button>
+                </form>
+            </div>
+
+            <div class="form-container sign-in-container">
+                <form id="logForm">
+                    <h1 data-i18n="sign_in">Sign In</h1>
+                    <div id="serverStatus" class="server-status">Checking server status...</div>
+                    <input type="text" id="lUser" placeholder="Mobile Number or Email" required />
+                    <input type="password" id="lPass" placeholder="Password" required />
+                    <button type="button" class="main-btn" onclick="loginUser()" data-i18n="sign_in">Login</button>
+                    <div class="mobile-toggle">Don't have an account? <span id="signUp" data-i18n="sign_up">Sign Up</span></div>
+                    <div class="local-debug">
+                        <button type="button" class="small-btn" onclick="showLocalAccounts()" data-i18n="show_local_accounts">Show Local Accounts</button>
+                        <button type="button" class="small-btn" onclick="clearLocalAccounts()" data-i18n="clear_local_accounts">Clear Local Accounts</button>
+                        <div id="localList" style="margin-top:8px;color:#ccc"></div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="overlay-container">
+                <div class="overlay">
+                    <div class="overlay-panel overlay-left">
+                        <h1>WELCOME BACK!</h1>
+                        <p>To keep connected, please login with your info</p>
+                        <button class="ghost-btn" id="signIn">Sign In</button>
+                    </div>
+                    <div class="overlay-panel overlay-right">
+                        <h1>HELLO!</h1>
+                        <p>Enter your details and start journey with us</p>
+                        <button class="ghost-btn" id="signUpOverlay">Sign Up</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="dashboard" class="dashboard-container hidden">
+        <aside class="sidebar" aria-label="Navigation menu">
+            <div class="logo">HEALTH+</div>
+            <ul>
+                <li role="button" tabindex="0" onclick="switchTab('home')" onkeydown="if(event.key==='Enter') switchTab('home')"><i class="fas fa-home"></i> Home</li>
+                <li role="button" tabindex="0" onclick="switchTab('helpline')" onkeydown="if(event.key==='Enter') switchTab('helpline')"><i class="fas fa-headset"></i> Helpline Center</li>
+                <li role="button" tabindex="0" onclick="switchTab('reports')" onkeydown="if(event.key==='Enter') switchTab('reports')"><i class="fas fa-file-medical"></i> Medical Reports</li>
+                <li role="button" tabindex="0" onclick="switchTab('payments')" onkeydown="if(event.key==='Enter') switchTab('payments')"><i class="fas fa-wallet"></i> Payments</li>
+                <li role="button" tabindex="0" onclick="switchTab('medicines')" onkeydown="if(event.key==='Enter') switchTab('medicines')"><i class="fas fa-pills"></i> Medicines & Orders</li>
+                <li role="button" tabindex="0" onclick="switchTab('timetable')" onkeydown="if(event.key==='Enter') switchTab('timetable')"><i class="fas fa-calendar-alt"></i> Time Table</li>
+                <li role="button" tabindex="0" onclick="switchTab('subscription')" onkeydown="if(event.key==='Enter') switchTab('subscription')"><i class="fas fa-crown"></i> Subscriptions</li>
+                <li role="button" tabindex="0" onclick="location.reload()" onkeydown="if(event.key==='Enter') location.reload()"><i class="fas fa-sign-out-alt"></i> Logout</li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <div id="home-tab" class="tab-content">
+                <button class="emergency-btn" onclick="handleEmergency()"><span data-i18n="emergency">🚨 EMERGENCY</span></button>
+
+                <div class="search-box">
+                    <input id="searchInput" type="text" placeholder="Search your health problem..." data-i18n-placeholder="search_placeholder">
+                    <div id="suggestions" class="suggestions">
+                        <div id="suggestionsList" class="suggestions-list hidden"></div>
+                    </div>
+                </div>
+
+                <h3>Common Health Issues</h3>
+                <div id="healthGrid" class="health-grid"></div>
+
+                <div class="feedback-box">
+                    <h4 data-i18n="feedback">Reviews & Feedback</h4>
+                    <textarea id="feedbackBox" placeholder="Describe your experience or advice..." data-i18n-placeholder="feedback_placeholder"></textarea>
+                    <button class="small-btn" id="submitFeedbackBtn" data-i18n="submit_feedback">Submit Feedback</button>
+                </div>
+            </div>
+
+            <div id="subscription-tab" class="tab-content hidden">
+                <h3>Our Subscription Plans</h3>
+                <div class="subs-grid">
+                    <div class="s-card"><h4>Plan 1</h4><p>Ads Free</p></div>
+                    <div class="s-card active"><h4>Plan 2</h4><p>Ads Free + No GST</p></div>
+                    <div class="s-card"><h4>Plan 3</h4><p>Ads Free + No GST + No Delivery Fees</p></div>
+                </div>
+            </div>
+
+            <div id="search-results" class="tab-content hidden">
+                <h3>Search Results</h3>
+                <div id="resultsList" class="results-list"></div>
+            </div>
+
+            <div id="emergency-tracking" class="tab-content hidden">
+                <h3>Emergency Tracking</h3>
+                <div id="mapPlaceholder" class="map-placeholder">Map / Driver Location will appear here</div>
+                <div id="emergencyInfo"></div>
+                <button class="small-btn" onclick="endEmergency()">End Emergency</button>
+            </div>
+
+            <div id="doctor-modal" class="modal hidden">
+                <div class="modal-content">
+                    <span class="close" role="button" tabindex="0" onclick="closeDoctorModal()" onkeydown="if(event.key==='Enter') closeDoctorModal()" aria-label="Close dialog">&times;</span>
+                    <div id="doctorDetails"></div>
+                    <button class="main-btn" onclick="openAppointmentModal()" data-i18n="book_appointment">Book Appointment</button>
+                </div>
+            </div>
+
+            <!-- Symptom Q&A Modal -->
+            <div id="symptom-modal" class="modal hidden">
+                <div class="modal-content">
+                    <span class="close" role="button" tabindex="0" onclick="closeSymptomModal()" onkeydown="if(event.key==='Enter') closeSymptomModal()" aria-label="Close dialog">&times;</span>
+                    <h3 data-i18n="symptoms_title">Related symptoms</h3>
+                    <div id="symptomList"></div>
+                    <div style="margin-top:12px">
+                        <button class="small-btn" id="symptomSubmitBtn">Submit</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Problem Submission Modal -->
+            <div id="problem-modal" class="modal hidden">
+                <div class="modal-content">
+                    <span class="close" role="button" tabindex="0" onclick="closeProblemModal()" onkeydown="if(event.key==='Enter') closeProblemModal()" aria-label="Close dialog">&times;</span>
+                    <h3 data-i18n="problem_title">Describe your problem</h3>
+                    <textarea id="problemText" placeholder="Describe your problem..." data-i18n-placeholder="problem_description"></textarea>
+                    <div style="margin-top:12px">
+                        <button class="main-btn" id="submitProblemBtn" data-i18n="contact_doctor">Contact Doctor</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="appointment-modal" class="modal hidden">
+                <div class="modal-content">
+                    <span class="close" role="button" tabindex="0" onclick="closeAppointmentModal()" onkeydown="if(event.key==='Enter') closeAppointmentModal()" aria-label="Close dialog">&times;</span>
+                    <h3>Book Appointment</h3>
+                    <label for="apptMode">Mode:</label>
+                    <select id="apptMode"><option value="video">Video</option><option value="in-person">In-person</option></select>
+                    <label for="apptDate">Date & Time:</label>
+                    <input type="datetime-local" id="apptDate">
+                    <button class="main-btn" onclick="confirmBooking()">Confirm & Pay</button>
+                </div>
+            </div>
+
+            <div id="helpline-tab" class="tab-content hidden">
+                <h3 data-i18n="helpline">Helpline Center</h3>
+                <p data-i18n="helpline_info">If you face any issue with payments, reports, or tracking, contact our helpline:</p>
+                <div class="helpline-card">
+                    <strong data-i18n="support_247">24/7 Support:</strong>
+                    <div class="helpline-number">+91 9063348564</div>
+                    <div class="helpline-actions">
+                        <a class="main-btn" href="tel:+919063348564" data-i18n="call_now">Call Now</a>
+                        <button class="small-btn" onclick="copyHelpline()" data-i18n="copy_number">Copy Number</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="medicines-tab" class="tab-content hidden">
+                <h3>Medicines & Orders</h3>
+                <div class="med-tools">
+                    <input id="medSearch" placeholder="Search medicines...">
+                    <button class="small-btn" onclick="renderMedicinesList(document.getElementById('medSearch').value)">Search</button>
+                    <button class="small-btn" onclick="renderMedicinesList('')">Reset</button>
+                </div>
+                <div class="med-grid-and-cart">
+                    <div id="medList" class="med-list"></div>
+                    <aside class="cart" aria-label="Shopping cart">
+                        <h4>Cart</h4>
+                        <div id="cartItems"></div>
+                        <div id="cartTotal"></div>
+                        <button class="main-btn" onclick="checkoutCart()">Checkout</button>
+                    </aside>
+                </div>
+                <h4>Your Orders</h4>
+                <div id="orderList"></div>
+            </div>
+
+            <div id="timetable-tab" class="tab-content hidden">
+                <h3>Time Table (Medicine & Eating Schedule)</h3>
+                <div class="timetable-controls">
+                    <select id="ttDay">
+                        <option>Monday</option>
+                        <option>Tuesday</option>
+                        <option>Wednesday</option>
+                        <option>Thursday</option>
+                        <option>Friday</option>
+                        <option>Saturday</option>
+                        <option>Sunday</option>
+                    </select>
+                    <input type="time" id="ttTime">
+                    <select id="ttType"><option>Medicine</option><option>Meal</option></select>
+                    <input id="ttNote" placeholder="Note (e.g., Paracetamol 500mg)">
+                    <button class="small-btn" onclick="addTimetableEntry()">Add</button>
+                    <button class="small-btn" onclick="exportTimetable()">Export</button>
+                    <input type="file" id="ttImportFile" onchange="importTimetable(event)" accept="application/json">
+                </div>
+                <div id="timetableDays"></div>
+            </div>
+
+            <div id="payments-tab" class="tab-content hidden">
+                <h3>Payments & History</h3>
+                <div class="payments-summary">
+                    <div id="paymentsTotal">Total Spent: 0</div>
+                    <div class="payment-form">
+                        <input id="payAmount" type="number" placeholder="Amount">
+                        <input id="payDesc" placeholder="Description">
+                        <button class="small-btn" onclick="addManualPayment()">Add Payment</button>
+                    </div>
+                </div>
+                <h4>Payment History</h4>
+                <div id="paymentsList"></div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="i18n.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "openapi": "3.0.0",
+  "info": { "title": "HealthCare Prototype API", "version": "1.0.0" },
+  "paths": {
+    "/auth/register": { "post": { "summary": "Register", "requestBody": {"content":{"application/json":{"schema":{"type":"object","properties":{"mobile":{"type":"string"},"password":{"type":"string"}}}}},"responses":{"200":{"description":"created"}} } },
+    "/auth/login": { "post": { "summary": "Login" } },
+    "/emergencies": { "post": { "summary": "Create emergency" } },
+    "/doctors": { "get": { "summary": "List doctors" } },
+    "/contact-requests": { "post": { "summary": "Create a contact request" }, "get": { "summary": "List contact requests" } },
+    "/call-requests": { "post": { "summary": "Initiate a call request (returns doctor phone)" }, "get": { "summary": "List call requests" } }
+  }
+}
